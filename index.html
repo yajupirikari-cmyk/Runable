@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piper AI</title>
+    <meta name="description" content="Piper AI — 自律型AIコード生成エージェント">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Notification Banner -->
+    <div id="notification-banner" class="notification-banner hidden">
+        <div class="notification-content">
+            <div class="notification-icon-wrap">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            </div>
+            <div class="notification-text">
+                <strong id="notification-title">APIキーエラー</strong>
+                <p id="notification-message"></p>
+            </div>
+            <div class="notification-actions">
+                <button id="notification-delete-btn" class="btn btn-danger-sm">削除する</button>
+                <button id="notification-dismiss-btn" class="btn btn-ghost-sm">そのままにする</button>
+            </div>
+            <button id="notification-close" class="notification-close">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== HOME SCREEN ========== -->
+    <div id="home-screen" class="screen active">
+        <header class="header">
+            <div class="header-left">
+                <div class="logo-mark">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <h1 class="logo-text">Piper <span class="logo-ai">AI</span></h1>
+            </div>
+            <div class="header-right">
+                <button id="theme-btn-home" class="btn btn-icon" title="テーマ切り替え">
+                    <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <svg class="icon icon-moon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <button id="import-project-btn" class="btn btn-secondary btn-sm">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>インポート</span>
+                </button>
+                <button id="settings-btn-home" class="btn btn-icon" title="設定">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+        </header>
+        <main class="home-main">
+            <div class="home-hero">
+                <h2 class="hero-title">プロジェクト</h2>
+                <p class="hero-subtitle">AIエージェントと会話してコードを自律生成・改善する</p>
+            </div>
+            <div class="template-section">
+                <h3 class="section-label">テンプレートから始める</h3>
+                <div class="template-grid" id="template-grid"></div>
+            </div>
+            <div class="section-label-row">
+                <h3 class="section-label">すべてのプロジェクト</h3>
+                <div class="search-wrap">
+                    <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    <input type="text" id="project-search" class="search-input" placeholder="検索...">
+                </div>
+            </div>
+            <div id="projects-grid" class="projects-grid">
+                <button id="new-project-btn" class="project-card project-card--new">
+                    <div class="new-project-icon">
+                        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    </div>
+                    <span class="new-project-label">新規作成</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========== EDITOR SCREEN ========== -->
+    <div id="editor-screen" class="screen">
+        <header class="header">
+            <div class="header-left">
+                <button id="home-btn" class="btn btn-icon" title="ホームに戻る (Ctrl+H)">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                </button>
+                <span class="header-divider"></span>
+                <div class="logo-mark logo-mark--sm">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <h1 id="project-title" class="project-title">プロジェクト名</h1>
+                <span id="save-indicator" class="save-indicator">保存済み</span>
+            </div>
+            <div class="header-right">
+                <!-- GitHub Push Button -->
+                <button id="github-push-btn" class="btn btn-secondary btn-sm" title="GitHubにプッシュ">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                    <span class="export-btn-text">GitHub</span>
+                </button>
+                <button id="zip-download-btn" class="btn btn-primary btn-sm" title="ZIPダウンロード">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span class="export-btn-text">ZIP</span>
+                </button>
+                <button id="export-project-btn" class="btn btn-secondary btn-sm" title="バックアップ">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span class="export-btn-text">バックアップ</span>
+                </button>
+                <button id="theme-btn-editor" class="btn btn-icon" title="テーマ切り替え">
+                    <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <svg class="icon icon-moon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <button id="settings-btn-editor" class="btn btn-icon" title="設定">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="editor-main">
+            <!-- Sidebar -->
+            <div class="sidebar-panel" id="sidebar-panel">
+                <div class="sidebar-header">
+                    <h3>ファイル</h3>
+                    <button id="add-file-sidebar-btn" class="btn btn-icon-sm" title="ファイルを追加">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                </div>
+                <div id="file-tree" class="file-tree"></div>
+            </div>
+            <div class="panel-resizer" id="sidebar-resizer"></div>
+
+            <!-- Code Panel -->
+            <div class="editor-panel" id="editor-panel">
+                <div class="tabs-bar">
+                    <div id="file-tabs" class="file-tabs"></div>
+                    <div class="tabs-bar-actions">
+                        <button id="cleanup-tabs-btn" class="btn btn-icon-sm" title="未使用ファイルを整理">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        </button>
+                        <button id="add-tab-btn" class="btn btn-icon-sm" title="ファイルを追加">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="code-container">
+                    <div class="code-toolbar">
+                        <span id="current-file-name" class="current-file-label"></span>
+                        <div class="code-toolbar-actions">
+                            <button id="preview-btn" class="btn btn-sm btn-preview" title="リアルタイムプレビュー">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                <span>プレビュー</span>
+                            </button>
+                            <button id="autofix-btn" class="btn btn-sm btn-autofix" title="AI自己テスト・修正モード">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m14.5 10-8.5 8.5"/><path d="M16 6l2 2-9.5 9.5H6.5V16L16 6Z"/><path d="M20 2l2 2-4 4-2-2 4-4Z"/></svg>
+                                <span>Auto-Fix</span>
+                            </button>
+                            <button id="diff-toggle-btn" class="btn btn-sm">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+                                <span>差分</span>
+                            </button>
+                            <button id="copy-code-btn" class="btn btn-sm">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                <span>コピー</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Split view: editor + preview -->
+                    <div class="editor-split-wrap" id="editor-split-wrap">
+                        <div class="code-editor-side" id="code-editor-side">
+                            <div id="code-empty-state" class="code-empty-state">
+                                <svg class="icon icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/></svg>
+                                <p>チャットからコードを生成してください</p>
+                                <div class="drop-zone-hint">
+                                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <span>ファイルをここにドロップして追加</span>
+                                </div>
+                            </div>
+                            <div id="monaco-editor" style="display:none;flex:1;height:100%"></div>
+                        </div>
+                        <!-- Live Preview Pane -->
+                        <div class="preview-pane hidden" id="preview-pane">
+                            <div class="preview-pane-header">
+                                <span class="preview-pane-title">
+                                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                    プレビュー
+                                </span>
+                                <div style="display:flex;gap:4px">
+                                    <button id="preview-pane-refresh" class="btn btn-icon-sm" title="更新">
+                                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                                    </button>
+                                    <button id="preview-pane-close" class="btn btn-icon-sm" title="閉じる">
+                                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <iframe id="preview-pane-iframe" class="preview-pane-iframe"></iframe>
+                        </div>
+                    </div>
+
+                    <div id="terminal-panel" class="terminal-panel">
+                        <div class="terminal-header">
+                            <span class="terminal-title">実行コマンド</span>
+                            <button id="terminal-close" class="btn btn-icon-sm">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            </button>
+                        </div>
+                        <div id="terminal-content" class="terminal-content"></div>
+                    </div>
+                </div>
+                <div id="editor-status-bar" class="editor-status-bar hidden">
+                    <span class="status-item" id="status-errors"></span>
+                    <span class="status-sep">|</span>
+                    <span class="status-item" id="status-warnings"></span>
+                    <span class="status-sep">|</span>
+                    <span class="status-item" id="status-pos">行 1, 列 1</span>
+                    <span class="status-sep">|</span>
+                    <span class="status-item" id="status-lang">plaintext</span>
+                </div>
+            </div>
+
+            <!-- Panel Resizer -->
+            <div id="panel-resizer" class="panel-resizer"></div>
+
+            <!-- ========== CHAT PANEL ========== -->
+            <div class="chat-panel" id="chat-panel">
+                <div class="chat-header">
+                    <div class="chat-title-row">
+                        <span class="chat-title">Piper</span>
+                        <span id="max-mode-badge" class="max-mode-badge hidden">MAX</span>
+                        <!-- Agent mode indicator -->
+                        <span id="agent-mode-badge" class="agent-mode-badge hidden">MULTI-AGENT</span>
+                    </div>
+                    <div class="chat-header-actions">
+                        <span id="active-provider-badge" class="provider-badge">未設定</span>
+                        <button id="max-mode-btn" class="btn btn-icon-sm" title="MAXモード">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        </button>
+                        <button id="multi-agent-btn" class="btn btn-icon-sm" title="マルチエージェントモード — Planner/Coder/Reviewerが並列作業">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><circle cx="19" cy="11" r="2"/><path d="M19 8v1M19 14v1M16.27 9.27l.73.73M21.27 12.73l.73.73M16.27 12.73l.73-.73M21.27 9.27l.73-.73"/></svg>
+                        </button>
+                        <button id="auto-optimize-btn" class="btn btn-icon-sm" title="自動最適化">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+                        </button>
+                        <button id="auto-mode-btn" class="btn btn-icon-sm" title="自動反復モード">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                        </button>
+                        <button id="chat-search-btn" class="btn btn-icon-sm" title="チャット内検索">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        </button>
+                        <button id="revert-last-btn" class="btn btn-icon-sm" title="直前のAI変更を元に戻す">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                        </button>
+                        <button id="clear-chat-btn" class="btn btn-icon-sm" title="チャット履歴をクリア">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat search bar -->
+                <div id="chat-search-bar" class="chat-search-bar hidden">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    <input type="text" id="chat-search-input" class="chat-search-input" placeholder="メッセージを検索...">
+                    <button id="chat-search-close" class="btn btn-icon-sm">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Multi-agent status bar -->
+                <div id="agent-status-bar" class="agent-status-bar hidden">
+                    <div class="agent-status-agents" id="agent-status-agents">
+                        <div class="agent-chip agent-planner" id="agent-planner-chip">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            <span>Planner</span>
+                            <span class="agent-status-dot"></span>
+                        </div>
+                        <div class="agent-chip agent-coder" id="agent-coder-chip">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            <span>Coder</span>
+                            <span class="agent-status-dot"></span>
+                        </div>
+                        <div class="agent-chip agent-reviewer" id="agent-reviewer-chip">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                            <span>Reviewer</span>
+                            <span class="agent-status-dot"></span>
+                        </div>
+                    </div>
+                    <button id="agent-stop-btn" class="btn btn-danger-sm">停止</button>
+                </div>
+
+                <!-- Auto-mode status bar -->
+                <div id="auto-mode-bar" class="auto-mode-bar hidden">
+                    <div class="auto-mode-info">
+                        <svg class="icon icon-sm auto-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        <span id="auto-mode-label">自動反復中...</span>
+                    </div>
+                    <div class="auto-mode-counter">
+                        <span id="auto-iter-current">0</span> / <span id="auto-iter-total">3</span> 回
+                    </div>
+                    <button id="auto-mode-stop-btn" class="btn btn-danger-sm">停止</button>
+                </div>
+
+                <!-- Auto-Fix status bar -->
+                <div id="autofix-status-bar" class="autofix-status-bar hidden">
+                    <div class="autofix-status-info">
+                        <svg class="icon icon-sm auto-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        <span id="autofix-label">AI自己テスト・修正中...</span>
+                    </div>
+                    <span id="autofix-loop-count" class="auto-mode-counter">ループ 0</span>
+                    <button id="autofix-stop-btn" class="btn btn-danger-sm">停止</button>
+                </div>
+
+                <div id="chat-messages" class="chat-messages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/></svg>
+                        </div>
+                        <p class="welcome-text">作りたいものを教えてください。</p>
+                        <p class="welcome-hint">WebサイトからDiscord Bot、スクリプトまで何でも生成します</p>
+                    </div>
+                </div>
+
+                <!-- Review Progress -->
+                <div id="review-progress" class="review-progress hidden">
+                    <div class="review-steps">
+                        <div class="review-step" data-step="1"><div class="step-dot"></div><span>生成</span></div>
+                        <div class="review-step-line"></div>
+                        <div class="review-step" data-step="2"><div class="step-dot"></div><span>検証</span></div>
+                        <div class="review-step-line"></div>
+                        <div class="review-step" data-step="3"><div class="step-dot"></div><span>確認</span></div>
+                    </div>
+                    <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+                    <div id="progress-text" class="progress-text">処理中...</div>
+                </div>
+
+                <!-- Quick Chips -->
+                <div class="quick-chips" id="quick-chips">
+                    <button class="chip" data-msg="前回の続きから実装を再開してください。不足しているコードを出力してください。">続きから</button>
+                    <button class="chip" data-msg="バグを見つけて直してください">バグを直す</button>
+                    <button class="chip" data-msg="コード全体にわかりやすいコメントを追加してください">コメント追加</button>
+                    <button class="chip" data-msg="コードをリファクタリングして、より読みやすく整理してください">リファクタリング</button>
+                    <button class="chip" data-msg="エラーハンドリングを追加してください">エラー処理追加</button>
+                    <button class="chip" data-msg="このコードのテストを書いてください">テスト作成</button>
+                    <button class="chip" data-msg="セキュリティ上の問題がないか確認して修正してください">セキュリティ確認</button>
+                </div>
+
+                <!-- Image attachment previews -->
+                <div id="image-preview-area" class="image-preview-area hidden"></div>
+
+                <div class="chat-input-area">
+                    <button id="attach-image-btn" class="btn btn-icon" title="画像を添付">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    </button>
+                    <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/gif" multiple style="display:none">
+                    <div class="chat-input-wrap">
+                        <textarea id="chat-input" class="chat-input" placeholder="AIに指示する... (Enter で送信 / Shift+Enter で改行)" rows="1"></textarea>
+                        <span class="chat-input-hint">Shift+Enter で改行</span>
+                    </div>
+                    <button id="send-btn" class="btn btn-primary btn-send" disabled>
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="import-file-input" accept=".json" style="display:none">
+    <input type="file" id="drop-file-input" multiple style="display:none">
+
+    <!-- ========== SETTINGS MODAL ========== -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h2>設定</h2>
+                <button id="settings-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-tabs">
+                <button class="modal-tab active" data-tab="api">APIキー</button>
+                <button class="modal-tab" data-tab="ai">AIモデル</button>
+                <button class="modal-tab" data-tab="prompt">プロンプト</button>
+                <button class="modal-tab" data-tab="github">GitHub</button>
+                <button class="modal-tab" data-tab="usage">使用量</button>
+                <button class="modal-tab" data-tab="data">データ管理</button>
+            </div>
+            <div class="modal-body">
+                <!-- API Keys Tab -->
+                <div class="modal-tab-content active" data-tab="api">
+                    <div id="api-keys-list" class="api-keys-list"></div>
+                    <button id="add-api-key-btn" class="btn btn-secondary btn-add-provider">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        APIキーを追加
+                    </button>
+                </div>
+                <!-- AI Model Tab -->
+                <div class="modal-tab-content" data-tab="ai">
+                    <div class="active-ai-row">
+                        <div class="form-group">
+                            <label for="active-provider-select">使用するプロバイダー</label>
+                            <select id="active-provider-select" class="select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="active-model-input">モデル名</label>
+                            <input type="text" id="active-model-input" class="input" placeholder="例: llama-3.3-70b-versatile">
+                        </div>
+                    </div>
+                    <div class="provider-presets">
+                        <p class="section-desc" style="margin-bottom:8px">クイック設定</p>
+                        <div class="preset-btns">
+                            <button class="preset-btn" data-url="https://api.groq.com/openai/v1" data-model="llama-3.3-70b-versatile">Groq Llama3.3</button>
+                            <button class="preset-btn" data-url="https://api.openai.com/v1" data-model="gpt-4o">OpenAI GPT-4o</button>
+                            <button class="preset-btn" data-url="https://api.openai.com/v1" data-model="gpt-4o-mini">GPT-4o mini</button>
+                            <button class="preset-btn" data-url="https://openrouter.ai/api/v1" data-model="meta-llama/llama-3.3-70b-instruct">OpenRouter Llama</button>
+                            <button class="preset-btn" data-url="https://api.openai.com/v1" data-model="o1-mini">OpenAI o1-mini</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Prompt Tab -->
+                <div class="modal-tab-content" data-tab="prompt">
+                    <p class="section-desc">AIへの指示（システムプロンプト）をカスタマイズできます。空の場合はデフォルトを使用します。</p>
+                    <div class="form-group">
+                        <label for="custom-prompt-input">カスタムシステムプロンプト</label>
+                        <textarea id="custom-prompt-input" class="input" rows="10" placeholder="例: 常にTypeScriptで書いてください。コメントは英語で書いてください。"></textarea>
+                    </div>
+                    <button id="reset-prompt-btn" class="btn btn-ghost btn-sm">デフォルトに戻す</button>
+                </div>
+                <!-- GitHub Tab -->
+                <div class="modal-tab-content" data-tab="github">
+                    <p class="section-desc">GitHub Personal Access Token（クラシック）を設定すると、プロジェクトをリポジトリに直接プッシュできます。<br>トークンは <strong>github.com → Settings → Developer settings → Personal access tokens</strong> から取得してください。スコープ: <code style="font-family:monospace;background:var(--bg-raised);padding:2px 6px;border-radius:4px">repo</code> が必要です。</p>
+                    <div class="form-group">
+                        <label for="github-token-input">GitHub Personal Access Token</label>
+                        <input type="password" id="github-token-input" class="input" placeholder="ghp_xxxxxxxxxxxx..." autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="github-username-input">GitHubユーザー名</label>
+                        <input type="text" id="github-username-input" class="input" placeholder="例: yourname">
+                    </div>
+                    <button id="save-github-token-btn" class="btn btn-primary btn-sm">保存</button>
+                    <span id="github-token-status" class="save-indicator" style="margin-left:8px;"></span>
+                </div>
+                <!-- Usage Tab -->
+                <div class="modal-tab-content" data-tab="usage">
+                    <p class="section-desc">APIの推定使用量を表示します。</p>
+                    <div class="usage-stats-grid" id="usage-stats-grid"></div>
+                    <div class="form-group" style="margin-top:12px">
+                        <label for="usage-limit-input">1日の推定トークン上限（警告のみ）</label>
+                        <input type="number" id="usage-limit-input" class="input" placeholder="例: 500000" min="0" step="10000">
+                    </div>
+                    <button id="usage-reset-btn" class="btn btn-ghost btn-sm">今日の使用量をリセット</button>
+                </div>
+                <!-- Data Management Tab -->
+                <div class="modal-tab-content" data-tab="data">
+                    <p class="section-desc">プロジェクトデータはIndexedDBに保存され、5分おきに自動バックアップされます。</p>
+                    <div class="form-group">
+                        <label>バックアップから復元</label>
+                        <div id="backup-list" class="backup-list">
+                            <p class="section-desc">バックアップを読み込み中...</p>
+                        </div>
+                    </div>
+                    <hr class="divider">
+                    <div class="form-group">
+                        <label>エラーログ</label>
+                        <button id="export-logs-btn" class="btn btn-secondary btn-sm">エラーログをエクスポート (JSON)</button>
+                    </div>
+                    <hr class="divider">
+                    <div class="storage-info" id="storage-info"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="settings-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="settings-save" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== NEW PROJECT MODAL ========== -->
+    <div id="new-project-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>新規プロジェクト</h2>
+                <button id="new-project-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="project-name-input">プロジェクト名</label>
+                    <input type="text" id="project-name-input" class="input" placeholder="例: Webアプリ、Discord Bot...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="new-project-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="new-project-create" class="btn btn-primary">作成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ADD FILE MODAL ========== -->
+    <div id="add-file-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>ファイルを追加</h2>
+                <button id="add-file-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="add-file-input">ファイル名</label>
+                    <input type="text" id="add-file-input" class="input" placeholder="例: utils.py, index.js, README.md">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="add-file-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="add-file-create" class="btn btn-primary">追加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== RENAME FILE MODAL ========== -->
+    <div id="rename-file-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>ファイル名を変更</h2>
+                <button id="rename-file-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="rename-file-input">新しいファイル名</label>
+                    <input type="text" id="rename-file-input" class="input" placeholder="例: main.js">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="rename-file-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="rename-file-save" class="btn btn-primary">変更</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== DELETE CONFIRM MODAL ========== -->
+    <div id="delete-confirm-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>削除の確認</h2>
+                <button id="delete-confirm-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="danger-icon-wrap">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </div>
+                <p id="delete-confirm-message" class="delete-message">削除しますか？</p>
+            </div>
+            <div class="modal-footer">
+                <button id="delete-confirm-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="delete-confirm-ok" class="btn btn-danger">削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== DANGER CONFIRM MODAL ========== -->
+    <div id="danger-confirm-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>危険な操作の確認</h2>
+                <button id="danger-confirm-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="danger-icon-wrap danger">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </div>
+                <p class="delete-message" style="font-weight:600;margin-bottom:8px">AIが生成したコードに危険と判断される要素が含まれています</p>
+                <p id="danger-confirm-detail" class="delete-message" style="font-size:12px;"></p>
+                <p class="delete-message" style="margin-top:10px">このコードをファイルに適用しますか？</p>
+            </div>
+            <div class="modal-footer">
+                <button id="danger-confirm-cancel" class="btn btn-ghost">適用しない</button>
+                <button id="danger-confirm-ok" class="btn btn-danger">理解して適用する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== SYNTAX ERROR CONFIRM MODAL ========== -->
+    <div id="syntax-confirm-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>構文エラーの可能性</h2>
+                <button id="syntax-confirm-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="danger-icon-wrap warning">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </div>
+                <p class="delete-message" style="font-weight:600;margin-bottom:8px">AIが生成したコードに構文エラーの可能性があります</p>
+                <p id="syntax-confirm-detail" class="delete-message" style="font-size:12px;white-space:pre-wrap"></p>
+                <p class="delete-message" style="margin-top:10px">それでもこのコードを適用しますか？</p>
+            </div>
+            <div class="modal-footer">
+                <button id="syntax-confirm-cancel" class="btn btn-ghost">適用しない</button>
+                <button id="syntax-confirm-ok" class="btn btn-danger">それでも適用する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== AUTO MODE MODAL ========== -->
+    <div id="auto-mode-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>自動反復モード</h2>
+                <button id="auto-mode-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="section-desc">AIが自動で何度も思考・改善を繰り返します。設定した回数だけ反復してコードの品質を高めます。</p>
+                <div class="form-group">
+                    <label>思考回数</label>
+                    <div class="iter-input-row">
+                        <input type="range" id="auto-iter-slider" min="2" max="10" value="3" class="iter-slider">
+                        <span id="auto-iter-display" class="iter-display">3</span>
+                    </div>
+                    <p class="section-desc" style="margin-top:4px">多いほど精度が上がりますが時間がかかります（2〜10回）</p>
+                </div>
+                <div class="form-group">
+                    <label for="auto-goal-input">反復の目標（オプション）</label>
+                    <textarea id="auto-goal-input" class="input" rows="3" placeholder="例: バグを徹底的に修正して、エラーハンドリングを強化してください"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="auto-mode-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="auto-mode-start" class="btn btn-primary">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    自動反復を開始
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MULTI-AGENT MODAL ========== -->
+    <div id="multi-agent-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>マルチエージェントモード</h2>
+                <button id="multi-agent-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="section-desc">3つのAIエージェントが役割分担して並列で作業します：</p>
+                <div class="agent-role-list">
+                    <div class="agent-role-item">
+                        <div class="agent-role-icon planner">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div>
+                            <div class="agent-role-name">Planner</div>
+                            <div class="agent-role-desc">要件を分析し、実装計画を立案</div>
+                        </div>
+                    </div>
+                    <div class="agent-role-item">
+                        <div class="agent-role-icon coder">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        </div>
+                        <div>
+                            <div class="agent-role-name">Coder</div>
+                            <div class="agent-role-desc">計画に基づいてコードを実装</div>
+                        </div>
+                    </div>
+                    <div class="agent-role-item">
+                        <div class="agent-role-icon reviewer">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        </div>
+                        <div>
+                            <div class="agent-role-name">Reviewer</div>
+                            <div class="agent-role-desc">コードをレビューして改善点を提案</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:12px">
+                    <label for="multi-agent-task-input">タスクの説明</label>
+                    <textarea id="multi-agent-task-input" class="input" rows="4" placeholder="例: Webサイトのログイン機能を実装してください。バリデーションとエラー処理も含めてください。"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="multi-agent-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="multi-agent-start" class="btn btn-primary">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+                    エージェントを起動
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== AUTO-FIX MODAL ========== -->
+    <div id="autofix-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>AI Auto-Fix モード</h2>
+                <button id="autofix-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="section-desc">AIがコードを自分でテスト・実行してエラーを検出し、自律的に修正を繰り返します。</p>
+                <div class="autofix-steps-preview">
+                    <div class="autofix-step-item">
+                        <span class="autofix-step-num">1</span>
+                        <span>コードの静的解析・構文チェック</span>
+                    </div>
+                    <div class="autofix-step-item">
+                        <span class="autofix-step-num">2</span>
+                        <span>エラー・バグを自動検出</span>
+                    </div>
+                    <div class="autofix-step-item">
+                        <span class="autofix-step-num">3</span>
+                        <span>修正を適用してループ</span>
+                    </div>
+                    <div class="autofix-step-item">
+                        <span class="autofix-step-num">4</span>
+                        <span>問題がなくなるまで繰り返す</span>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:12px">
+                    <label>最大修正ループ数</label>
+                    <div class="iter-input-row">
+                        <input type="range" id="autofix-max-loops" min="1" max="8" value="3" class="iter-slider">
+                        <span id="autofix-loops-display" class="iter-display">3</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="autofix-focus-input">修正フォーカス（オプション）</label>
+                    <input type="text" id="autofix-focus-input" class="input" placeholder="例: パフォーマンス改善、セキュリティ強化...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="autofix-cancel-modal" class="btn btn-ghost">キャンセル</button>
+                <button id="autofix-start" class="btn btn-autofix-start">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m14.5 10-8.5 8.5"/><path d="M16 6l2 2-9.5 9.5H6.5V16L16 6Z"/></svg>
+                    Auto-Fix 開始
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== GITHUB PUSH MODAL ========== -->
+    <div id="github-push-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>GitHubにプッシュ</h2>
+                <button id="github-push-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="github-repo-input">リポジトリ名</label>
+                    <input type="text" id="github-repo-input" class="input" placeholder="例: my-project">
+                </div>
+                <div class="form-group">
+                    <label for="github-branch-input">ブランチ名</label>
+                    <input type="text" id="github-branch-input" class="input" value="main" placeholder="main">
+                </div>
+                <div class="form-group">
+                    <label for="github-commit-msg-input">コミットメッセージ</label>
+                    <input type="text" id="github-commit-msg-input" class="input" placeholder="例: feat: Piper AIで生成">
+                </div>
+                <div class="form-group">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                        <input type="checkbox" id="github-create-repo-check" style="accent-color:var(--accent)">
+                        <span>リポジトリが存在しない場合は自動作成（Public）</span>
+                    </label>
+                </div>
+                <div id="github-push-status" class="hidden">
+                    <div class="progress-bar" style="margin-bottom:8px"><div id="github-push-progress" class="progress-fill"></div></div>
+                    <p id="github-push-log" class="section-desc" style="font-size:12px;font-family:monospace"></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="github-push-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="github-push-execute" class="btn btn-primary">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                    プッシュ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== CLEANUP MODAL ========== -->
+    <div id="cleanup-modal" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2>ファイルを整理</h2>
+                <button id="cleanup-close" class="btn btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="section-desc">削除するファイルを選択してください。この操作は元に戻せません。</p>
+                <div id="cleanup-file-list" class="cleanup-file-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="cleanup-cancel" class="btn btn-ghost">キャンセル</button>
+                <button id="cleanup-delete-selected" class="btn btn-danger">選択したファイルを削除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monaco -->
+    <script>var require = { paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } };</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.nls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.js"></script>
+    <script src="app.js"></script>
+    <script src="agents.js"></script>
+</body>
+</html>
